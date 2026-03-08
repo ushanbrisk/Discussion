@@ -1,0 +1,47 @@
+## Discourse 配置文件模板
+## 将此文件复制为 app.yml 并根据实际情况修改
+
+templates:
+  - "templates/postgres.template.yml"
+  - "templates/redis.template.yml"
+  - "templates/ssl.template.yml"
+  - "templates/web.template.yml"
+
+expose:
+  - "80:80"
+  - "443:443"
+
+params:
+  db_default_text_search_config: "zhcn"
+
+env:
+  DISCOURSE_DB_HOST: postgres
+  DISCOURSE_DB_PORT: 5432
+  DISCOURSE_DB_NAME: discourse
+  DISCOURSE_DB_USER: discourse
+  DISCOURSE_DB_PASSWORD: discourse_password
+  DISCOURSE_REDIS_HOST: redis
+  DISCOURSE_REDIS_PORT: 6379
+
+  # 站点配置
+  DISCOURSE_HOSTNAME: discussion.local
+  DISCOURSE_SITE_NAME: Discussion
+  DISCOURSE_DEFAULT_LOCALE: zh_CN
+  DISCOURSE_FORCE_HTTPS: false
+
+  # 邮件配置 (需要根据实际情况修改)
+  DISCOURSE_SMTP_ADDRESS: smtp.example.com
+  DISCOURSE_SMTP_PORT: 587
+  DISCOURSE_SMTP_USER_NAME: user@example.com
+  DISCOURSE_SMTP_PASSWORD: password
+  DISCOURSE_SMTP_DOMAIN: example.com
+  DISCOURSE_NOREPLY_EMAIL: noreply@example.com
+
+  # 管理员邮箱
+  DISCOURSE_DEVELOPER_EMAILS: admin@discussion.local
+
+  # 中文搜索配置
+  db_default_text_search_config: "zhcn"
+
+run:
+  - exec: echo "Discourse configured successfully"
