@@ -1,25 +1,30 @@
-version: '3.8'
-
 services:
   discourse:
-    image: discourse/discourse:2.7.0
+    image: discourse/discourse:latest
     container_name: discussion_forum
     restart: always
     ports:
       - "8080:80"
-      - "8443:443"
     volumes:
-      - ./discourse/data:/var/www/discourse
-      - ./discourse/plugins:/var/www/discourse/plugins
-      - ./discourse/logs:/var/log/discourse
+      - discourse_shared:/shared
+      - discourse_logs:/var/log
     environment:
-      - DISCOURSE_HOSTNAME=discussion.local
-      - DISCOURSE_DEVELOPER_EMAILS=admin@discussion.local
-      - DISCOURSE_SMTP_ADDRESS=smtp.example.com
-      - DISCOURSE_SMTP_PORT=587
-      - DISCOURSE_SMTP_USER_NAME=user@example.com
-      - DISCOURSE_SMTP_PASSWORD=password
-      - DISCOURSE_SMTP_DOMAIN=example.com
+      - DISCOURSE_HOSTNAME=localhost:8080
+      - DISCOURSE_DEVELOPER_EMAILS=admin@localhost
+      - DISCOURSE_SMTP_ADDRESS=mailcatcher
+      - DISCOURSE_SMTP_PORT=1025
+      - DISCOURSE_SMTP_USER_NAME=
+      - DISCOURSE_SMTP_PASSWORD=
+      - DISCOURSE_SMTP_DOMAIN=localhost
+      - DISCOURSE_SMTP_AUTHENTICATION=none
+      - DISCOURSE_SMTP_ENABLE_START_TLS=false
+      - DISCOURSE_DB_HOST=postgres
+      - DISCOURSE_DB_NAME=discourse
+      - DISCOURSE_DB_USERNAME=discourse
+      - DISCOURSE_DB_PASSWORD=discourse_password
+      - DISCOURSE_REDIS_HOST=redis
+      - DISCOURSE_REDIS_PORT=6379
+      - DISCOURSE_SERVE_STATIC_ASSETS=true
     env_file:
       - .env
     networks:
@@ -32,7 +37,7 @@ services:
       start_period: 120s
 
   postgres:
-    image: postgres:14
+    image: pgvector/pgvector:pg14
     container_name: discussion_postgres
     restart: always
     environment:
@@ -64,6 +69,19 @@ services:
       timeout: 5s
       retries: 5
 
+  mailcatcher:
+    image: dockage/mailcatcher:0.9.0
+    container_name: discussion_mailcatcher
+    restart: always
+    ports:
+      - "1080:1080"
+    networks:
+      - discourse_network
+
 networks:
   discourse_network:
     driver: bridge
+
+volumes:
+  discourse_shared:
+  discourse_logs:
